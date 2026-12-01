@@ -1,5 +1,8 @@
+"""Standup Alibi Sprint entry that validates and writes a one-line excuse to /output/entry.txt."""
+
 from pathlib import Path
 import tempfile
+import unicodedata
 
 ALIBI = (
     "Sorry I missed standup — my smartwatch detected a fall, "
@@ -15,6 +18,10 @@ def format_alibi(text: str = ALIBI) -> str:
         raise ValueError("Alibi must be a single line")
     if not (1 <= len(line) <= 180):
         raise ValueError(f"Alibi length must be 1..180 chars, got {len(line)}")
+    if any(unicodedata.category(ch).startswith("C") for ch in line):
+        raise ValueError("Alibi must not contain control characters")
+    if not any(ch.isalnum() for ch in line):
+        raise ValueError("Alibi must contain at least one alphanumeric character")
     return line
 
 
